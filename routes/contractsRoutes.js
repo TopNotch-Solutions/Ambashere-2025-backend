@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const contractsController = require("../controllers/contractsController");
+const airtimeAdjustmentsController = require("../controllers/airtimeAdjustmentsController");
 const adminCommentsController = require("../controllers/adminCommentsController");
 const { tokenAuthMiddleware, checkAdmin, checkAllUsers, checkAdminUser } = require("../middlewares/authMiddleware");
 
@@ -68,6 +69,23 @@ router.put(
   "/submissions/:id",
   checkAdminUser,
   contractsController.updateAirtimeSubmission
+);
+
+// Airtime adjustments (expiring today + expired; OCS re-allocation)
+router.get(
+  "/adjustments",
+  checkAdmin,
+  airtimeAdjustmentsController.getAirtimeAdjustments
+);
+router.get(
+  "/adjustments/analytics",
+  checkAdmin,
+  airtimeAdjustmentsController.getAirtimeAdjustmentAnalytics
+);
+router.put(
+  "/adjustments/:contractId/submit",
+  checkAdmin,
+  airtimeAdjustmentsController.markAirtimeAdjustmentSubmitted
 );
 
 router.get("/:employeeCode", checkAllUsers, contractsController.getStaffContractById);

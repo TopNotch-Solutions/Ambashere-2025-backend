@@ -55,6 +55,9 @@ const {
   processContractWeekRenewals,
   processContractsExpiringToday,
 } = require("./jobs/renewalNotificationJobs");
+const {
+  notifyAdminsOfExpiringTodayContracts,
+} = require("./controllers/airtimeAdjustmentsController");
 const { processNotificationEmails, processCalendarNotificationEmails } = require("./jobs/notificationEmailJobs");
 const { processDueEventNotifications } = require("./jobs/eventNotificationJobs");
 const CdrLiveEmployeeContractDetails = require("./models/crdliveEmployeeContractDetail");
@@ -235,6 +238,14 @@ cron.schedule(RENEWAL_NOTIFICATION_CRON, async () => {
     await processContractsExpiringToday();
   } catch (error) {
     logError("Contract same-day expiry cron failed:", error);
+  }
+});
+
+cron.schedule(RENEWAL_NOTIFICATION_CRON, async () => {
+  try {
+    await notifyAdminsOfExpiringTodayContracts();
+  } catch (error) {
+    logError("Airtime adjustment admin notification cron failed:", error);
   }
 });
 
