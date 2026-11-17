@@ -853,14 +853,20 @@ exports.createInitialContract = async (req, res) => {
       LimitCheck,
       ApprovalStatus,
       MSISDN,
-      Packages, // This is the array of packages from the frontend
+      Packages: submittedPackages, // Array from frontend — do not shadow Packages model
       TopUpAmount,
     } = req.body;
     const normalizedEmployeeCode = normalizeEmployeeCode(EmployeeCode);
     const totalTopUpAmount = Math.max(0, parseFloat(TopUpAmount) || 0);
 
     // --- 1. Basic Validation ---
-    if (!normalizedEmployeeCode || !LimitCheck || !Packages || !Array.isArray(Packages) || Packages.length === 0) {
+    if (
+      !normalizedEmployeeCode ||
+      !LimitCheck ||
+      !submittedPackages ||
+      !Array.isArray(submittedPackages) ||
+      submittedPackages.length === 0
+    ) {
       return res.status(400).json({ message: "Missing required general contract fields or no packages provided." });
     }
 
@@ -896,7 +902,7 @@ exports.createInitialContract = async (req, res) => {
     })();
 
     // --- 2. Iterate through each package and create a separate contract entry ---
-    for (const pkg of Packages) {
+    for (const pkg of submittedPackages) {
       // Validate essential fields for each package
       if (!pkg.PackageID || !pkg.SubscriptionStatus || pkg.AdjustedMonthlyPrice === undefined || !pkg.ContractDuration) {
         logError(`Malformed package data received for EmployeeCode ${canonicalEmployeeCode}:`, pkg);

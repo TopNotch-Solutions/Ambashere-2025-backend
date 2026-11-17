@@ -77,6 +77,7 @@ function mapRow(contract, adjustment, todayStart, todayEnd) {
     device: contract.device || "",
     serviceplan_monthly_price:
       parseFloat(contract.serviceplan_monthly_price) || 0,
+    device_monthly_price: parseFloat(contract.device_monthly_price) || 0,
     contract_end_date: contract.contract_end_date,
     subscription_status: contract.subscription_status || "-",
     expiryType,
