@@ -177,7 +177,8 @@ function authenticate(username, password, callback) {
         userDN = entry.dn.toString();
         const allAttributes = {};
         entry.attributes.forEach((attr) => {
-          allAttributes[attr.type] = attr.vals.length > 1 ? attr.vals : attr.vals[0];
+          const values = attr.values || attr.vals || [];
+          allAttributes[attr.type] = values.length > 1 ? values : values[0];
         });
         user = allAttributes;
       });
