@@ -8,10 +8,16 @@ const {
   checkTempUsers,
 } = require("../middlewares/authMiddleware");
 const uploadSubscriptionImage = require("../middlewares/uploadSubscriptionImage");
+const { wrapMulter } = require("../middlewares/fileUploadErrorHandler");
 
 router.use(tokenAuthMiddleware);
 
-router.post("/", checkTempUsers, uploadSubscriptionImage.uploadSingle, supportTicketController.createTicket);
+router.post(
+  "/",
+  checkTempUsers,
+  wrapMulter(uploadSubscriptionImage.uploadSingle),
+  supportTicketController.createTicket
+);
 router.get("/mine", checkTempUsers, supportTicketController.getMyTickets);
 router.put("/:id/cancel", checkTempUsers, supportTicketController.cancelTicket);
 router.get("/", checkAdmin, supportTicketController.getAllTickets);

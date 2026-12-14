@@ -81,11 +81,49 @@ const { findStaffByEmployeeCode } = require("../utils/employeeCode");
 const {
   saveSupportTicketStatusComment,
 } = require("./adminCommentsController");
+const {
+  isAllowedAttachment,
+} = require("../middlewares/uploadSubscriptionImage");
 
 const ADMIN_CC = [
   "pwilhelm@mtc.com.na",
   "JChristians@mtc.com.na",
 ];
+
+const MIME_BY_EXTENSION = {
+  ".pdf": "application/pdf",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".gif": "image/gif",
+  ".webp": "image/webp",
+  ".bmp": "image/bmp",
+  ".avif": "image/avif",
+  ".svg": "image/svg+xml",
+  ".heic": "image/heic",
+  ".heif": "image/heif",
+  ".tif": "image/tiff",
+  ".tiff": "image/tiff",
+  ".ico": "image/x-icon",
+};
+
+function getAttachmentContentType(filePath) {
+  const ext = path.extname(filePath || "").toLowerCase();
+  return MIME_BY_EXTENSION[ext] || "application/octet-stream";
+}
+
+function isPdfAttachment(filePath) {
+  return getAttachmentContentType(filePath) === "application/pdf";
+}
+
+function isImageAttachment(filePath) {
+  return getAttachmentContentType(filePath).startsWith("image/");
+}
+
+function removeUploadedFile(file) {
+  if (!file?.path) return;
+  fs.promises.unlink(file.path).catch(() => {});
+}
 
 function normalizeEmployeeCode(employeeCode) {
   return String(employeeCode || "")
@@ -254,6 +292,7 @@ exports.createTicket = async (req, res) => {
         .toLowerCase()
         .endsWith(".pdf");
       if (uploadedMime !== "application/pdf" && !uploadedExt) {
+        removeUploadedFile(req.file);
         return res.status(400).json({
           success: false,
           message: "Only PDF files are allowed for ID attachments.",
@@ -267,6 +306,13 @@ exports.createTicket = async (req, res) => {
           "I request cancellation of my active subscription.";
       }
     } else if (req.file) {
+      if (!isAllowedAttachment(req.file)) {
+        removeUploadedFile(req.file);
+        return res.status(400).json({
+          success: false,
+          message: "Only image files and PDFs are allowed as attachments.",
+        });
+      }
       imagePath = `subscriptions/${req.file.filename}`;
     }
 
@@ -302,8 +348,8 @@ exports.createTicket = async (req, res) => {
       `Employee: ${employee.FullName} (${employeeCode})\n` +
       `Email: ${email}\n` +
       `Reason: ${subject}\n` +
-      (isSubscriptionCancellation
-        ? `ID attachment: ${req.file?.originalname || "Attached"}\n\n`
+      (req.file
+        ? `Attachment: ${req.file.originalname || "Attached"}\n\n`
         : "\n") +
       `Message:\n${ticketMessage}`;
 
@@ -350,7 +396,7 @@ exports.downloadAttachment = async (req, res) => {
 
     const imageRel = String(ticket.image || "").trim();
     if (!imageRel) {
-      return res.status(404).json({ message: "No ID attachment found for this ticket." });
+      return res.status(404).json({ message: "No attachment found for this ticket." });
     }
 
     const safeRel = imageRel.replace(/^[/\\]+/, "").replace(/\.\./g, "");
@@ -361,7 +407,15 @@ exports.downloadAttachment = async (req, res) => {
     }
 
     const downloadName =
-      path.basename(absolutePath) || "support-id-attachment.pdf";
+      path.basename(absolutePath) || "support-attachment";
+    const contentType = getAttachmentContentType(absolutePath);
+
+    res.setHeader("Content-Type", contentType);
+    res.setHeader("X-Attachment-Type", isPdfAttachment(absolutePath)
+      ? "pdf"
+      : isImageAttachment(absolutePath)
+        ? "image"
+        : "file");
 
     return res.download(absolutePath, downloadName);
   } catch (error) {

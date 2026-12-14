@@ -42,7 +42,12 @@ const wrapMulter = (uploadMiddleware) => (req, res, next) => {
         method: req.method,
         url: req.originalUrl,
       });
-      const status = err instanceof multer.MulterError ? 400 : 500;
+      const status =
+        err instanceof multer.MulterError ||
+        err.code === "INVALID_FILE_TYPE" ||
+        err.code === "LIMIT_FILE_SIZE"
+          ? 400
+          : 500;
       return res.status(status).json({
         message: err.message || "File upload failed",
       });
