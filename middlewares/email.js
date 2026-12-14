@@ -47,7 +47,7 @@ const logoPath = path.resolve(__dirname, '..', 'public', 'images', 'Ambasphere-L
   const mailOptions = {
   from: "ambasphere@mtc.com.na", 
   to: adminEmails,
-  cc: ['pwilhelm@mtc.com.na', 'JChristians@mtc.com.na', 'RFangda@mtc.com.na'],
+  cc: ['pwilhelm@mtc.com.na', 'JChristians@mtc.com.na'],
   subject: subject,
   attachments: [
     {
@@ -140,7 +140,6 @@ const logoPath = path.resolve(__dirname, '..', 'public', 'images', 'Ambasphere-L
 
 const ERROR_RECIPIENTS = [
   'pwilhelm@mtc.com.na',
-  'RFangda@mtc.com.na',
 ];
 
 const sendErrorEmail = async (errorInfo) => {

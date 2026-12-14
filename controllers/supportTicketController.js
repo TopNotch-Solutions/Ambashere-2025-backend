@@ -85,7 +85,6 @@ const {
 const ADMIN_CC = [
   "pwilhelm@mtc.com.na",
   "JChristians@mtc.com.na",
-  "RFangda@mtc.com.na",
 ];
 
 function normalizeEmployeeCode(employeeCode) {

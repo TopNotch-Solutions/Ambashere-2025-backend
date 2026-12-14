@@ -292,6 +292,7 @@ cron.schedule('0 8,15 * * *', withSyncLock("device-costs", async () => {
     }
 
     const deviceCosts = await response.json();
+    console.log("Device cost response:", JSON.stringify(deviceCosts, null, 2));
 
     if (!Array.isArray(deviceCosts) || deviceCosts.length === 0) {
       throw new Error("Invalid or empty device cost response");
@@ -307,12 +308,24 @@ cron.schedule('0 8,15 * * *', withSyncLock("device-costs", async () => {
       deviceCosts
         .filter((device) => {
           const name = String(device.device_name || "").toLowerCase();
-          return (
-            !name.includes("samsung galaxy a56") &&
-            !name.includes("apple iphone 18") &&
-            !name.includes("apple iphone 13 128gb") &&
-            !name.includes("apple iphone 14 128gb")
-          );
+
+          if (
+            name.includes("samsung galaxy a56") ||
+            name.includes("apple iphone 13 128gb") ||
+            name.includes("apple iphone 14 128gb")
+          ) {
+            return false;
+          }
+
+          // From Apple iPhone 18 line, only keep Pro / Pro Max 256GB
+          if (name.includes("apple iphone 18")) {
+            const isProOrProMax =
+              name.includes("iphone 18 pro max") || name.includes("iphone 18 pro");
+            const is256 = name.includes("256");
+            return isProOrProMax && is256;
+          }
+
+          return true;
         })
         .map((device) => ({
           device_name: device.device_name,
