@@ -4,6 +4,7 @@ const handsetsController = require("../controllers/handsetsController");
 const handsetSubmissionsController = require("../controllers/handsetSubmissionsController");
 const adminCommentsController = require("../controllers/adminCommentsController");
 const { tokenAuthMiddleware, checkAllUsers, checkAdmin, checkAdminUser, checkFinance } = require("../middlewares/authMiddleware");
+const { blockIfSubmissionsClosed } = require("../utils/submissionClosure");
 
 router.use(tokenAuthMiddleware);
 
@@ -51,6 +52,7 @@ router.get(
 router.post(
   "/submissions",
   checkAdminUser,
+  blockIfSubmissionsClosed,
   handsetSubmissionsController.createHandsetSubmission
 );
 router.put(
@@ -109,7 +111,7 @@ router.get("/retail-allocations", checkAdminUser, handsetsController.getRetailDe
 router.get("/my-reserved-devices", checkAdminUser, handsetsController.getMyReservedDevices);
 router.post("/reserve/:id", checkAdminUser, handsetsController.reserveHandset);
 router.post("/issue-imei/:id", checkAdminUser, handsetsController.issueIMEI);
-router.post("/", checkAllUsers, handsetsController.postHandset);
+router.post("/", checkAllUsers, blockIfSubmissionsClosed, handsetsController.postHandset);
 router.get("/:employeeCode", checkAllUsers, handsetsController.getHandsetsByStaff);
 router.get("/handset/:employeeCode", checkAllUsers, handsetsController.getHandsetsUser);
 router.get("/allocations/:allocationID", checkAllUsers, handsetsController.getAllocationsByEmployeeCode);

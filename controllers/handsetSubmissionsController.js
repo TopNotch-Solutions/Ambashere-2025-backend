@@ -22,6 +22,10 @@ const {
   formatRenewalDateLabel,
   clearHandsetRenewalOverride,
 } = require("../utils/handsetRenewalOverride");
+const {
+  isSubmissionsClosed,
+  CLOSURE_MESSAGE,
+} = require("../utils/submissionClosure");
 
 const STATUS_TRANSITIONS = {
   pending: "in progress",
@@ -96,6 +100,15 @@ async function getEligibility(employeeCode) {
       canEditPending: false,
       reason:
         "You already have a staff handset request that has not been received yet. You cannot submit another until it is marked as received.",
+    };
+  }
+
+  if (isSubmissionsClosed()) {
+    return {
+      canApply: false,
+      canEditPending: false,
+      closed: true,
+      reason: CLOSURE_MESSAGE,
     };
   }
 

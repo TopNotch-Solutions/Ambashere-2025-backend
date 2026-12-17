@@ -9,12 +9,14 @@ const {
 } = require("../middlewares/authMiddleware");
 const uploadSubscriptionImage = require("../middlewares/uploadSubscriptionImage");
 const { wrapMulter } = require("../middlewares/fileUploadErrorHandler");
+const { blockIfSubmissionsClosed } = require("../utils/submissionClosure");
 
 router.use(tokenAuthMiddleware);
 
 router.post(
   "/",
   checkTempUsers,
+  blockIfSubmissionsClosed,
   wrapMulter(uploadSubscriptionImage.uploadSingle),
   supportTicketController.createTicket
 );

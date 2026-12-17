@@ -4,6 +4,7 @@ const contractsController = require("../controllers/contractsController");
 const airtimeAdjustmentsController = require("../controllers/airtimeAdjustmentsController");
 const adminCommentsController = require("../controllers/adminCommentsController");
 const { tokenAuthMiddleware, checkAdmin, checkAllUsers, checkAdminUser } = require("../middlewares/authMiddleware");
+const { blockIfSubmissionsClosed } = require("../utils/submissionClosure");
 
 router.use(tokenAuthMiddleware);
 
@@ -91,12 +92,22 @@ router.put(
 router.get("/:employeeCode", checkAllUsers, contractsController.getStaffContractById);
 router.get("/Temp/:employeeCode", checkAllUsers, contractsController.getTempContractById);
 
-router.post("/createInitialContract", checkAdminUser, contractsController.createInitialContract);
+router.post(
+  "/createInitialContract",
+  checkAdminUser,
+  blockIfSubmissionsClosed,
+  contractsController.createInitialContract
+);
 router.post("/existing-data", checkAdminUser, contractsController.createExistingData);
 
 router.get("/latestPendingEmployeeContract/:employeeCode", checkAdminUser, contractsController.getPendingEmployeeContracts);
 router.get("/latestPendingContracts", checkAdminUser, contractsController.getPendingContracts);
-router.post("/createContract", checkAdminUser, contractsController.createContract);
+router.post(
+  "/createContract",
+  checkAdminUser,
+  blockIfSubmissionsClosed,
+  contractsController.createContract
+);
 router.post("/createFinalContract", checkAdminUser, contractsController.finalizeContract);
 
 // router.get("/staffContracts/:contractNumber/:employeeCode", checkAdminUser, contractsController.getContractByNumberAndEmployee);
